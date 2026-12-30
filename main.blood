@@ -1,0 +1,223 @@
+namespace review
+
+// The caller supplies a trusted confirmation stream and optional proposed snapshot.
+// Source order is commit order. Imported observations never get a vote.
+priv struct Decision {
+    id: str
+    scope: str
+    key: str
+    value: str
+}
+
+priv struct Report {
+    ok: bool
+    text: str
+}
+
+priv fn block(reason: str) -> Report {
+    Report { ok: false, text: "BLOCKED  $reason\n" }
+}
+
+priv fn slot(d: Decision) -> str {
+    "${d.scope}\t${d.key}"
+}
+
+priv fn render(d: Decision) -> str {
+    "${d.scope} | ${d.key} = ${d.value} [${d.id}]"
+}
+
+priv fn safe(field: str) -> bool {
+    if field.is_empty() || field.len() > 6144 { return false }
+    for c in field.chars() {
+        let x: u32 = c
+        if x < 32 || x > 126 || x == 124 || x == 91 || x == 93 { return false }
+    }
+    field == field.trim()
+}
+
+// Exact allowlist per scope and key. A failed check emits no usable snapshot.
+priv fn gate(expected: Vec<Decision>, actual: Vec<Decision>, budget: u64) -> Report {
+    if expected.len() != actual.len() { return block("missing or extra rows") }
+    let output = ""
+    for d in expected {
+        let matching: u64 = 0
+        for row in actual {
+            if slot(row) == slot(d) {
+                if render(row) != render(d) {
+                    return block("expected ${render(d)}, got ${render(row)}")
+                }
+                matching += 1
+            }
+        }
+        if matching != 1 { return block("missing or duplicate ${slot(d)}") }
+    }
+    for row in actual {
+        output.push("${render(row)}\n")
+    }
+    if output.len() > budget { return block("context budget exceeded") }
+    Report { ok: true, text: output }
+}
+
+priv fn review(input: str, budget: u64, scope: str) -> Report {
+    project(input, budget, scope, false)
+}
+
+// The machine interface returns only checked revision IDs. The host keeps
+// Unicode values in storage and passes a lossless base64 encoding here.
+priv fn project(input: str, budget: u64, scope: str, machine: bool) -> Report {
+    let ledger: Vec<Decision> = []
+    let seen: Map<str, str> = Map.new()
+    let current: Vec<Decision> = []
+    let candidate: Vec<Decision> = []
+    let changes = ""
+    let observations: u64 = 0
+    let duplicates: u64 = 0
+    let supplied = false
+    for line in input.lines() {
+        if line.is_empty() { continue }
+        let f = line.split("\t")
+        if f.len() != 5 { return block("expected five tab-separated fields") }
+        for part in f {
+            if !safe(part) { return block("invalid field") }
+        }
+        let d = Decision { id: f[1].clone(), scope: f[2].clone(), key: f[3].clone(), value: f[4].clone() }
+        if f[0] == "candidate" {
+            supplied = true
+            candidate.push(d)
+            continue
+        }
+        if supplied { return block("events must precede candidate rows") }
+        if seen.get_view(d.id) is .Some(prior) {
+            if prior != line { return block("source id collision") }
+            duplicates += 1
+            continue
+        }
+        if seen.len() >= 256 { return block("batch limit exceeded") }
+        seen.insert(d.id.clone(), line.clone())
+        if f[0] == "observe" {
+            observations += 1
+            continue
+        }
+        if f[0] != "confirm" { return block("unknown event kind") }
+        ledger.push(d.clone())
+        let replaced = for i in 0..current.len() {
+            if slot(current[i]) == slot(d) {
+                changes.push("CHANGE   ${render(current[i])} -> ${d.value} [${d.id}]\n")
+                current[i] = d.clone()
+                break true
+            }
+        } else { false }
+        if !replaced { current.push(d) }
+    }
+    // Replay confirmations backwards, independently of the forward projection.
+    let rules: Vec<Decision> = []
+    let keys: Map<str, bool> = Map.new()
+    for i in 0..ledger.len() {
+        let event = ledger[ledger.len() - 1 - i].clone()
+        let key = slot(event)
+        if !keys.contains(key) {
+            keys.insert(key, true)
+            rules.push(event)
+        }
+    }
+    if !supplied { candidate = move current }
+    let checked = gate(rules, candidate, 1048576)
+    if !checked.ok { return checked }
+    if machine {
+        let ids = ""
+        for row in candidate {
+            ids.push("${row.id}\n")
+        }
+        return Report { ok: true, text: ids }
+    }
+    if !scope.is_empty() {
+        let required = rules.filter { row => row.scope == scope }
+        let rows = candidate.filter { row => row.scope == scope }
+        return gate(required, rows, budget)
+    }
+    if checked.text.len() > budget { return block("context budget exceeded") }
+    Report { ok: true, text: "${changes}HELD     $observations observations, duplicates: $duplicates\nCHECKED  ${rules.len()} scoped rules\n\n${checked.text}" }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    let data = std.sys.Stdio.read_all_bytes(1048576)?.to_str()?
+    let args = std.os.args()
+    if args.len() > 1 || (args.len() == 1 && !safe(args[0])) { return 2 }
+    let scope = if args.len() == 1 { args[0].clone() } else { "" }
+    let result = if scope == "--project" {
+        project(data, 1048576, "", true)
+    } else {
+        review(data, 2048, scope)
+    }
+    if result.ok || scope.is_empty() {
+        std.sys.Stdio.write_out(result.text)?
+    }
+    if result.ok { 0 } else { 1 }
+}
+
+priv fn history() -> str {
+    "confirm\th1\ta\tpm\tnpm\nconfirm\th2\tb\tpm\tnpm\nconfirm\th3\ta\tpm\tpnpm\n"
+}
+
+test "latest human correction applies only to the relevant scope" {
+    assert review(history(), 128, "a").text == "a | pm = pnpm [h3]\n"
+    assert review(history(), 128, "b").text == "b | pm = npm [h2]\n"
+    assert review(history(), 128, "c").text.is_empty()
+}
+
+test "reimport and agent copies cannot revive old advice" {
+    let log = "${history()}confirm\th1\ta\tpm\tnpm\nobserve\ta1\ta\tpm\tnpm\nobserve\ta2\ta\tpm\tnpm"
+    assert review(log, 128, "a").text == "a | pm = pnpm [h3]\n"
+}
+
+test "a stale external candidate blocks the whole batch" {
+    let log = "${history()}candidate\th1\ta\tpm\tnpm\ncandidate\th2\tb\tpm\tnpm"
+    assert !review(log, 128, "b").ok
+}
+
+test "candidate cannot forge attribution" {
+    let log = "${history()}candidate\th1\ta\tpm\tpnpm\ncandidate\th2\tb\tpm\tnpm"
+    assert !review(log, 128, "a").ok
+}
+
+test "verified candidate may reorder rows" {
+    let log = "${history()}candidate\th2\tb\tpm\tnpm\ncandidate\th3\ta\tpm\tpnpm"
+    assert review(log, 128, "a").text == "a | pm = pnpm [h3]\n"
+}
+
+test "missing or duplicate candidate is blocked" {
+    let log = "${history()}candidate\th2\tb\tpm\tnpm"
+    assert !review(log, 128, "a").ok
+    assert !review("$log\ncandidate\th2\tb\tpm\tnpm", 128, "a").ok
+}
+
+test "invalid events and id reuse fail" {
+    assert !review("confirm\th1", 128, "a").ok
+    assert !review("${history()}confirm\th1\ta\tpm\tyarn", 128, "a").ok
+    assert !review("system\th1\ta\tpm\tyarn", 128, "a").ok
+}
+
+test "do not truncate a required rule" {
+    assert !review(history(), 5, "a").ok
+}
+
+test "observation alone cannot confirm a fact" {
+    assert review("observe\ta1\ta\tpm\tnpm", 128, "a").text.is_empty()
+}
+
+test "one-off exception preserves unrelated keys and recurring plan" {
+    let log = "confirm\tm1\tonce\tday\tThu\nconfirm\tm2\tseries\tday\tThu\nconfirm\tm3\tonce\ttime\t7pm\nconfirm\tm4\tonce\tday\tFri"
+    assert review(log, 128, "once").text == "once | day = Fri [m4]\nonce | time = 7pm [m3]\n"
+    assert review(log, 128, "series").text == "series | day = Thu [m2]\n"
+}
+
+test "machine mode emits only approved revision ids" {
+    let checked = project(history(), 100, "", true)
+    assert checked.ok
+    assert checked.text == "h3\nh2\n"
+}
+
+test "machine mode blocks stale candidate ids" {
+    let stale = "${history()}candidate\th1\ta\tpm\tnpm\ncandidate\th2\tb\tpm\tnpm"
+    assert !project(stale, 100, "", true).ok
+}

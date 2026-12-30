@@ -1,0 +1,16 @@
+[
+  {
+    "current_node": "end",
+    "mapping": {
+      "start": {"parent": null, "message": null},
+      "question": {
+        "parent": "start",
+        "message": {"author": {"role": "user"}, "content": {"content_type": "text", "parts": ["installer = pnpm"]}}
+      },
+      "end": {
+        "parent": "question",
+        "message": {"author": {"role": "assistant"}, "content": {"content_type": "text", "parts": ["installer = npm"]}}
+      }
+    }
+  }
+]

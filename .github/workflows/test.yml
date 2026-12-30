@@ -1,0 +1,51 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            host: linux-x86_64
+            sha: cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a
+          - runner: ubuntu-24.04-arm
+            host: linux-arm64
+            sha: ad4bcbe4fe12e65ca046b0d20f3ee0da6071c7149c9a466cf1626da9133971a8
+          - runner: macos-15
+            host: macos-arm64
+            sha: cc95dee3f8a31e936fe7514a99278d6b0498cbb72079a117b37cb08515e1ce2a
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Blood toolchain
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.host }}
+          DIGEST: ${{ matrix.sha }}
+        run: |
+          toolchain="$(mktemp -d)"
+          cd "$toolchain"
+          curl -fsSL --retry 3 "https://github.com/anomalyco/blood/releases/download/v0.0.27/blood-0.0.27-$PLATFORM.tar.gz" -o blood.tgz
+          echo "$DIGEST  blood.tgz" | shasum -a 256 -c -
+          tar -xzf blood.tgz
+          echo "$toolchain" >> "$GITHUB_PATH"
+      - run: make test
+      - run: python3 scripts/handoff.py
+      - name: Test a fresh package
+        run: |
+          sh scripts/package.sh
+          export HOME="$(mktemp -d)"
+          sh install.sh --from-dir "$PWD/dist"
+          "$HOME/.local/bin/redtack" doctor
+          "$HOME/.local/bin/redtack" demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redtack-${{ matrix.host }}
+          path: dist/redtack-*.tar.gz*
+          if-no-files-found: error

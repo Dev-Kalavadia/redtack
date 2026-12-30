@@ -1,0 +1,8 @@
+[
+  {
+    "chat_messages": [
+      {"sender": "human", "content": [{"type": "text", "text": "meeting.day = Friday"}]},
+      {"sender": "assistant", "text": "Got it."}
+    ]
+  }
+]

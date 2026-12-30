@@ -1,0 +1,6 @@
+confirm	h1	shop/main	installer	npm
+confirm	h2	shop/legacy	installer	npm
+confirm	h3	shop/main	installer	pnpm
+observe	a1	shop/main	installer	npm
+candidate	h1	shop/main	installer	npm
+candidate	h2	shop/legacy	installer	npm

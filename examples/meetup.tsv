@@ -1,0 +1,6 @@
+confirm	m1	meetup/this-week	day	Thursday
+confirm	m2	meetup/recurring	day	Thursday
+confirm	m3	meetup/this-week	time	7pm
+confirm	m4	meetup/this-week	day	Friday
+observe	c1	meetup/this-week	day	Thursday
+observe	c2	meetup/this-week	day	Thursday
