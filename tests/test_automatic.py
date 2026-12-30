@@ -124,9 +124,20 @@ class Automatic(unittest.TestCase):
         self.assertEqual(store.recall("project"), [])
 
     def test_non_overwrite_and_timer_lifecycle(self):
+        for platform in ("darwin", "linux"):
+            with self.subTest(platform=platform), patch("memory.service.sys.platform", platform):
+                self.check_timer()
+
+    def check_timer(self):
+        def fake_run(*args):
+            if args[:2] == ("launchctl", "print"):
+                raise subprocess.CalledProcessError(1, args)
+            if args[0] != "systemctl":
+                self.fail("unexpected manager command")
+
         with (
             patch.dict(os.environ, self.env),
-            patch("memory.service._run", side_effect=subprocess.CalledProcessError(1, "manager")),
+            patch("memory.service._run", side_effect=fake_run),
             patch("memory.service._manager") as manager,
         ):
             at = "02:00"
