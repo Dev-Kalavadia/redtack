@@ -24,7 +24,21 @@ In **Codex**, open `/hooks` and trust the two RedTack hooks after review. In **C
 >
 > **Later** — “Use npm for this project.” RedTack keeps pnpm active until you review the change.
 
-First, explicit choices from a [supported set of tools and preferences](docs/automatic.md#what-gets-saved) are pinned locally. No model or account is needed for the parser. It skips general chat by default. At 02:00 local time, the daily job verifies memory, processes queued sources and closes suggestions that already match. Conflicts stay pending.
+### Learn from everyday conversation
+
+On a Mac with Apple Intelligence and the Swift toolchain, run this once per project. You can use it in place of plain `init`.
+
+```sh
+npx @dev23/redtack init --conversation apple
+```
+
+> “Looks good. We ship every Thursday. I prefer short updates without emojis. Can you fix the footer?”
+
+RedTack can remember the release schedule and writing preference while skipping the one-off request. A local model identifies candidates in new user messages. RedTack checks the original wording before saving. Explicit, uncontested statements can become active immediately. Ambiguous or conflicting changes wait for review.
+
+[Conversation setup, Ollama on Linux or Mac, and privacy](docs/automatic.md#conversation-memory)
+
+Plain `init` uses the [fast local parser](docs/automatic.md#what-gets-saved) without a model. Both modes keep the same project scope and review queue. At 02:00 local time, the daily job verifies memory, processes queued sources and closes suggestions that already match. Conflicts stay pending.
 
 ```sh
 npx @dev23/redtack status

@@ -1,6 +1,6 @@
 # Install RedTack
 
-The v0.4.0 release includes a native Blood engine and a Python command line interface. RedTack only uses the Python standard library. The prebuilt archive does not require a compiler or pip.
+The v0.5.0 release includes a native Blood engine and a Python command line interface. The default mode uses the Python standard library and needs no compiler or pip. [Optional conversation memory](automatic.md#conversation-memory) uses Apple Intelligence with a Swift toolchain or a local Ollama model.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Run `redtack disable` at each enrolled root first. Use `npm uninstall -g @dev23/
 ## Install without Node
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.4.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.5.0/install.sh | sh
 "$HOME/.local/bin/redtack" doctor
 "$HOME/.local/bin/redtack" demo
 ```
@@ -41,13 +41,13 @@ The demo uses disposable synthetic data. Installation doesn't register services,
 
 ## Review first or install offline
 
-You can [inspect the installer](../install.sh) before running it. Download `install.sh` from the v0.4.0 source and the matching pair from the [release assets](https://github.com/Dev-Kalavadia/redtack/releases/tag/v0.4.0).
+You can [inspect the installer](../install.sh) before running it. Download `install.sh` from the v0.5.0 source and the matching pair from the [release assets](https://github.com/Dev-Kalavadia/redtack/releases/tag/v0.5.0).
 
 | Host | Archive |
 | --- | --- |
-| macOS arm64 | `redtack-v0.4.0-macos-arm64.tar.gz` |
-| Linux x86_64 | `redtack-v0.4.0-linux-x86_64.tar.gz` |
-| Linux arm64 | `redtack-v0.4.0-linux-arm64.tar.gz` |
+| macOS arm64 | `redtack-v0.5.0-macos-arm64.tar.gz` |
+| Linux x86_64 | `redtack-v0.5.0-linux-x86_64.tar.gz` |
+| Linux arm64 | `redtack-v0.5.0-linux-arm64.tar.gz` |
 
 Also download the file with `.sha256` appended to the archive name. From the directory containing all three files, run the following command.
 
@@ -82,6 +82,6 @@ The installer looks for Python in `/opt/homebrew/bin`, `/usr/local/bin` and `/us
 
 Keep the same database path across your clients. An explicit `--db` takes priority. If you already have a scheduled consolidation job, stop it before enabling a replacement. Installing RedTack leaves your settings and databases untouched.
 
-For the standalone installer the default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.4.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
+For the standalone installer the default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.5.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
 
 To uninstall, disconnect your MCP clients and [stop any scheduled job](scheduling.md) first. Check where the launcher points with `ls -l "$HOME/.local/bin/redtack"`. If it points to the expected release, remove that symlink and the corresponding version directory only. Keep the rest of `~/.local/share/redtack` intact. It may contain your database.

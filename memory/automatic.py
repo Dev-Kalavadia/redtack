@@ -13,7 +13,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import ingest, registration, service
+from . import conversation, ingest, registration, service
 from .store import Store, digest, name, now
 
 CLIENTS = ("claude", "codex")
@@ -129,11 +129,19 @@ def setup(args, executable, db):
             raise ValueError("All scheduled projects must opt into the same model or none.")
         if model and any(not entry.get("model") for entry in projects.values()):
             raise ValueError("Disable existing rule-only projects before opting into model review.")
+        provider = (previous or {}).get("conversation")
+        if args.conversation:
+            provider = None if args.conversation == "off" else args.conversation
+            if provider:
+                conversation.check(provider)
+        if provider and model:
+            raise ValueError("Choose either live conversation extraction or nightly --model.")
         with closing(Store(db).db) as conn:
             conn.execute("SELECT 1 FROM live LIMIT 1")
         old = _clients(doc)
         registered = registration.install(executable, clients)
         projects[str(root)] = {"scope": scope, "clients": clients, "db": str(db), "model": model}
+        projects[str(root)]["conversation"] = provider
         doc.update(executable=str(executable), db=str(db))
         prior_timer = doc.get("timer")
         try:
@@ -155,6 +163,7 @@ def setup(args, executable, db):
             raise
         print("RedTack •", scope)
         print("Local memory:", db)
+        print("Conversation extraction:", provider or "off")
         print("Capture explicit project choices. Review conflicts with redtack pending.")
         for client in clients:
             print(
@@ -178,6 +187,10 @@ def diagnostics(store):
         report["events"] = store.all(
             "SELECT client,event,seen,uses FROM hook_activity WHERE scope=?", entry["scope"]
         )
+    if store.one("SELECT 1 FROM sqlite_master WHERE name='conversation_activity' AND type='table'"):
+        row = store.one("SELECT * FROM conversation_activity WHERE scope=?", entry["scope"])
+        if row:
+            report["extraction"] = dict(row)
     return report
 
 
@@ -264,6 +277,11 @@ def handle(payload, client):
             if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 4096:
                 return
             result = capture(store, scope, prompt, client)
+            if entry.get("conversation") and not (result["pinned"] or result["pending"]):
+                from .autopin import _extract
+
+                if not _extract(prompt):
+                    conversation.submit(entry, client, prompt, payload["cwd"])
             if entry.get("model") and not (result["pinned"] or result["pending"]):
                 from .autopin import _extract
 

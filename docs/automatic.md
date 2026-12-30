@@ -14,6 +14,26 @@ RedTack detects the installed Codex and Claude Code CLIs, registers two user-lev
 
 Use a recent client with command-hook support. The hooks work without MCP or a model running in RedTack. For explicit searches, history and proposals through a tool, use the optional [MCP setup](clients.md) with the scope and database printed by init.
 
+## Conversation memory
+
+Enable a local model per project, either during setup or later. On an Apple Intelligence Mac with macOS 26 or newer and a Swift toolchain with the Foundation Models SDK, use
+
+```sh
+npx @dev23/redtack init --conversation apple
+```
+
+On Linux or macOS, you can instead use a [trusted, local-only Ollama instance](import.md#optional-local-model) with an installed model, for example
+
+```sh
+npx @dev23/redtack init --conversation ollama:qwen3:4b
+```
+
+Say something like “Looks good. We ship every Thursday. Our release branch is canary. Could you fix the footer?” The fast parser handles familiar tool choices first. For other eligible messages, the local model selects up to four possible facts across arbitrary topics. The hook returns while extraction continues. RedTack checks each quote against the original sentence, skips questions, and can save an uncontested, explicit statement using its literal wording. Other candidates go to review. The model can miss facts or label the same topic differently. Check `status` for per-project processed, pinned, pending and failure counts, `recall` for current memory and `pending` for open suggestions.
+
+This operates one new user message at a time. It never scans old transcripts or reads assistant responses. Prompts over 2,000 characters and likely secrets, code, links or pasted transcripts are skipped. The worker reads input from a pipe and keeps only short supporting sentences and structured results. A sentence may include surrounding details. Sensitive text detection is imperfect. Your coding client can send recalled values to its provider.
+
+There is one active local extractor per database and room for three waiting workers. A busy or failed extraction is counted and dropped without saving a prompt for retry. New sessions see only completed writes. Run `init --conversation off` to return to the fast parser without removing existing memories. This mode is independent of the daily timer. It cannot be combined with the older `init --model` setting.
+
 ## What gets saved
 
 | Input in an enrolled project | Result |

@@ -21,7 +21,7 @@ import sys
 import tarfile
 import tempfile
 
-TAG = "v0.4.0"
+TAG = "v0.5.0"
 BASE = "https://github.com/Dev-Kalavadia/redtack/releases/download/" + TAG
 MACHINES = {("Darwin", "arm64"): "macos-arm64",
             ("Linux", "x86_64"): "linux-x86_64",
@@ -53,7 +53,7 @@ def unpack(data, stage):
             size += entry.size
             if (not entry.isreg() or entry.size < 0 or size > MAX_BYTES or count > 64
                     or not re.fullmatch(
-                        r"redtack|review|demo\.sh|LICENSE|SECURITY\.md|memory/[a-z_]+\.py|"
+                        r"memory/extract\.swift|redtack|review|demo\.sh|LICENSE|SECURITY\.md|memory/[a-z_]+\.py|"
                         r"examples/import/[a-z]+\.jsonl?", name)):
                 sys.exit("Invalid archive entry")
             target = stage / name

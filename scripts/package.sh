@@ -12,7 +12,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-version = "v0.4.0"
+version = "v0.5.0"
 machines = {("Darwin","arm64"): "macos-arm64",
             ("Linux","x86_64"): "linux-x86_64",
             ("Linux","aarch64"): "linux-arm64"}
@@ -21,12 +21,12 @@ if not machine:
     sys.exit("Unsupported platform")
 if len(sys.argv) > 1:
     sys.exit("Usage: sh scripts/package.sh")
-files = ["redtack","review","LICENSE","SECURITY.md","demo.sh",
+files = ["memory/extract.swift","redtack","review","LICENSE","SECURITY.md","demo.sh",
          "examples/import/chatgpt.json","examples/import/claude.json",
          "examples/import/messages.jsonl"]
 files += [f"memory/{mod}.py" for mod in (
     "__init__", "cli", "consolidate", "ingest", "mcp", "onboarding",
-    "schedule", "store", "wiki", "automatic", "autopin", "registration", "service")]
+    "schedule", "store", "wiki", "automatic", "autopin", "conversation", "registration", "service")]
 for name in files:
     if not Path(name).is_file() or Path(name).is_symlink():
         sys.exit(f"Missing or unsafe file {name}. Build the native binary with make first.")

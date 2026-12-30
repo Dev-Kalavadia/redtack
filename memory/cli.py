@@ -54,12 +54,18 @@ Use redtack COMMAND --help for details. Put --db PATH before COMMAND.""",
         "--model",
         help="retain short decision statements for nightly local Ollama review across this database (opt-in)",
     )
+    cmd.add_argument(
+        "--conversation",
+        metavar="ENGINE",
+        help="extract memories from new messages locally with apple or ollama:MODEL, or turn off",
+    )
     timing = cmd.add_mutually_exclusive_group()
     timing.add_argument("--at", help="daily local time, default 02:00")
     timing.add_argument("--no-schedule", action="store_true", help="skip installing a timer")
     command("disable", "Stop automatic memory in this project and keep data", False)
     cmd = command("hook", "Handle a client event from stdin", False)
     cmd.add_argument("--client", choices=automatic.CLIENTS, required=True)
+    command("extract-turn", "Process one local conversation hook in the background", False)
     command("demo", "Try a disposable two-client MCP handoff with synthetic data", False)
     command("doctor", "Check the Blood engine and database presence without opening it", False)
     cmd = command("config", "Print a scoped MCP configuration without changing client settings")
@@ -117,6 +123,8 @@ def dispatch(a):
     executable = Path(os.path.abspath(sys.argv[0]))
     if a.command == "demo":
         return onboarding.demo(executable)
+    if a.command == "extract-turn":
+        return automatic.conversation.worker()
     if a.command == "hook":
         return automatic.hook(a.client)
     if a.command in ("init", "disable"):

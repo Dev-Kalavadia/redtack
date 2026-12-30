@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .store import Store, name, project
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 
 def config(client, executable, db, scope, allow_proposals=False):
