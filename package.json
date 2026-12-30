@@ -1,0 +1,19 @@
+{
+  "name": "redtack",
+  "version": "0.3.0",
+  "description": "Shared local memory for AI agents over MCP, powered by Blood and SQLite.",
+  "license": "MIT",
+  "repository": "github:Dev-Kalavadia/redtack",
+  "homepage": "https://github.com/Dev-Kalavadia/redtack",
+  "bin": {
+    "redtack": "bin/redtack.cjs"
+  },
+  "files": [
+    "bin/redtack.cjs",
+    "install.sh"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": ["darwin", "linux"]
+}

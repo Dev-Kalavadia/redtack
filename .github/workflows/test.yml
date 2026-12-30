@@ -44,6 +44,8 @@ jobs:
           sh install.sh --from-dir "$PWD/dist"
           "$HOME/.local/bin/redtack" doctor
           "$HOME/.local/bin/redtack" demo
+      - name: Test npm and npx offline
+        run: sh scripts/test-npm.sh
       - uses: actions/upload-artifact@v4
         with:
           name: redtack-${{ matrix.host }}
