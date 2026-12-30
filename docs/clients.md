@@ -1,5 +1,7 @@
 # Connect two assistants to the same memory
 
+For automatic capture and session context, start with [automatic setup](automatic.md). The optional tools below use the scope printed by `redtack init`. Replace `shop/main` with that exact scope.
+
 RedTack runs as a local [MCP stdio server](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports). Each client starts its own process. Two clients share approved memories when they use the same database file and scope. No listening port, sign-in or background daemon is needed.
 
 ## Try it before connecting an assistant

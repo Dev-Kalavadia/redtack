@@ -1,6 +1,6 @@
 # Install RedTack
 
-The v0.3.0 release includes a native Blood engine and a Python command line interface. RedTack only uses the Python standard library. The prebuilt archive does not require a compiler or pip.
+The v0.4.0 release includes a native Blood engine and a Python command line interface. RedTack only uses the Python standard library. The prebuilt archive does not require a compiler or pip.
 
 ## Requirements
 
@@ -8,10 +8,10 @@ Use a trusted account on Apple Silicon macOS 15+ or recent glibc Linux (x86_64 o
 
 ## Use npm or npx
 
-With Node.js 18+ and npm, try the disposable demo.
+With Node.js 18+ and npm, run this in each trusted project and [review the hooks](automatic.md).
 
 ```sh
-npx @dev23/redtack demo
+npx @dev23/redtack init
 ```
 
 For everyday use and [Codex or Claude Code](clients.md), install the command globally.
@@ -25,12 +25,12 @@ The npm launcher has no package dependencies or postinstall script. The first in
 
 If `redtack` is missing after installation, check that `$(npm prefix -g)/bin` is on your PATH. If you have both the standalone and npm versions, check the active one with `command -v redtack`.
 
-Use `npm uninstall -g redtack` to remove the global npm command. Disconnect clients and stop any scheduled job before removing a cached runtime. Generated configurations may reference it directly. Keep the parent data directory.
+Run `redtack disable` at each enrolled root first. Use `npm uninstall -g @dev23/redtack` to remove the global npm command. Disconnect clients and stop any scheduled job before removing a cached runtime. Generated configurations may reference it directly. Keep the parent data directory.
 
 ## Install without Node
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.3.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.4.0/install.sh | sh
 "$HOME/.local/bin/redtack" doctor
 "$HOME/.local/bin/redtack" demo
 ```
@@ -41,13 +41,13 @@ The demo uses disposable synthetic data. Installation doesn't register services,
 
 ## Review first or install offline
 
-You can [inspect the installer](../install.sh) before running it. Download `install.sh` from the v0.3.0 source and the matching pair from the [release assets](https://github.com/Dev-Kalavadia/redtack/releases/tag/v0.3.0).
+You can [inspect the installer](../install.sh) before running it. Download `install.sh` from the v0.4.0 source and the matching pair from the [release assets](https://github.com/Dev-Kalavadia/redtack/releases/tag/v0.4.0).
 
 | Host | Archive |
 | --- | --- |
-| macOS arm64 | `redtack-v0.3.0-macos-arm64.tar.gz` |
-| Linux x86_64 | `redtack-v0.3.0-linux-x86_64.tar.gz` |
-| Linux arm64 | `redtack-v0.3.0-linux-arm64.tar.gz` |
+| macOS arm64 | `redtack-v0.4.0-macos-arm64.tar.gz` |
+| Linux x86_64 | `redtack-v0.4.0-linux-x86_64.tar.gz` |
+| Linux arm64 | `redtack-v0.4.0-linux-arm64.tar.gz` |
 
 Also download the file with `.sha256` appended to the archive name. From the directory containing all three files, run the following command.
 
@@ -82,6 +82,6 @@ The installer looks for Python in `/opt/homebrew/bin`, `/usr/local/bin` and `/us
 
 Keep the same database path across your clients. An explicit `--db` takes priority. If you already have a scheduled consolidation job, stop it before enabling a replacement. Installing RedTack leaves your settings and databases untouched.
 
-For the standalone installer the default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.3.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
+For the standalone installer the default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.4.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
 
 To uninstall, disconnect your MCP clients and [stop any scheduled job](scheduling.md) first. Check where the launcher points with `ls -l "$HOME/.local/bin/redtack"`. If it points to the expected release, remove that symlink and the corresponding version directory only. Keep the rest of `~/.local/share/redtack` intact. It may contain your database.

@@ -77,7 +77,19 @@ def _batch(store, model, rid):
                     added += 1
                     conflicts += int(store.latest(ev["scope"], item["key"]) is not None)
             store.db.execute(f"UPDATE evidence SET {column}=1 WHERE scope=? AND id=?", pair)
+        # A later human correction can make an older suggestion redundant. Close
+        # exact matches only, retaining provenance and leaving disagreements open.
+        reconciled = store.db.execute(
+            """UPDATE proposals SET status='matched'
+               WHERE status='pending' AND EXISTS (
+                 SELECT 1 FROM live l JOIN revisions r ON r.revision=l.revision
+                 WHERE l.scope=proposals.scope AND l.key=proposals.key
+                   AND r.value=proposals.value AND (r.expires IS NULL OR r.expires>?)
+               )""",
+            (now(),),
+        ).rowcount
         report = {
+            "matched": reconciled,
             "run": rid,
             "status": "complete",
             "method": "model" if model else "rules",

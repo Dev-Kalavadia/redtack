@@ -9,3 +9,11 @@ This alpha is for a single trusted local user. Test with synthetic data first. K
 - Forgetting applies to one key and its directly linked sources in this database. A separately worded note, a different role, a copied value under another key, a backup or an assistant's own history may retain the information. Tombstones store digests of the source role and text to block identical reimports. They are not anonymous. Physical media erasure is outside the application's guarantees.
 
 For sensitive reports use a private vulnerability report through GitHub when available. Do not include real memory data in an issue, screenshot, CI artifact or reproduction.
+
+## Automatic mode
+
+Running `init` installs user-level client commands. They receive events from all projects, then check the canonical working directory against a private enrollment file before opening a database. No transcript files are read. Treat a submitted prompt as input from the client, not proof of human authorship. A client may submit automated turns without identifying them. Only enable automatic mode in trusted projects and accounts. The default extractor keeps recognized values and short evidence spans, never entire conversations. Hooks also record last activity and counts.
+
+The first supported, uncontested decision is saved immediately. This is a narrow exception to the review workflow. The next session can send up to 12 active values of up to 160 characters each to the client's provider. Treat those values as data. A project path that is later reused by another checkout can inherit its scope. Run `redtack disable` before replacing a project directory.
+
+`init --model NAME` opts into storing short decision-like statements and running Ollama on eligible evidence across the database. It can retain sensitive text. Review the [privacy and model prerequisites](docs/import.md#optional-local-model) before opting in. Model outputs always require review.

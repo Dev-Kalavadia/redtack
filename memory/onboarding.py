@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .store import Store, name, project
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def config(client, executable, db, scope, allow_proposals=False):
@@ -64,7 +64,7 @@ def doctor(db):
         print("Database      not created yet")
     if not ok:
         raise RuntimeError("Reinstall the package or run make in the source checkout.")
-    print("\nTry a disposable session with redtack demo")
+    print("\nRun redtack init in a project, or try redtack demo")
 
 
 def _tool(executable, db, scope, tool, **arguments):

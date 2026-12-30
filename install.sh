@@ -21,7 +21,7 @@ import sys
 import tarfile
 import tempfile
 
-TAG = "v0.3.0"
+TAG = "v0.4.0"
 BASE = "https://github.com/Dev-Kalavadia/redtack/releases/download/" + TAG
 MACHINES = {("Darwin", "arm64"): "macos-arm64",
             ("Linux", "x86_64"): "linux-x86_64",
@@ -121,7 +121,7 @@ def main():
             new.symlink_to(target / "redtack")
             new.replace(link)
     print(f"Installed RedTack {TAG} at {link}")
-    print("Try it now:",shlex.quote(str(link)),"demo")
+    print("Enable in a project:",shlex.quote(str(link)),"init")
     print("For shorter commands: export PATH="+shlex.quote(str(link.parent))+':"$PATH"')
 
 

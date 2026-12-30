@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import consolidate, ingest, mcp, onboarding, schedule, wiki
+from . import automatic, consolidate, ingest, mcp, onboarding, schedule, wiki
 from .store import KINDS, Store, name
 
 
@@ -28,6 +28,8 @@ def parser():
         description="Share project decisions across AI assistants with local, verified memory.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Quick start
+  redtack init
+  redtack pending
   redtack demo
   redtack remember installer pnpm --scope shop/main
   redtack recall --scope shop/main
@@ -35,16 +37,29 @@ def parser():
 
 Use redtack COMMAND --help for details. Put --db PATH before COMMAND.""",
     )
-    p.add_argument("--db", type=Path, default=default_db(), help="dedicated local database")
+    p.add_argument("--db", type=Path, help="dedicated local database")
     p.add_argument("--version", action="version", version=onboarding.VERSION)
     commands = p.add_subparsers(dest="command", metavar="COMMAND", title="commands", required=True)
 
     def command(verb, purpose, scoped=True):
         cmd = commands.add_parser(verb, help=purpose, description=purpose)
         if scoped:
-            cmd.add_argument("--scope", required=True, help="exact scope such as shop/main")
+            cmd.add_argument("--scope", help="project scope, defaults to the enrolled directory")
         return cmd
 
+    cmd = command("init", "Enable automatic local project memory and daily verification", False)
+    cmd.add_argument("--scope", help="unique project name (default: directory and path digest)")
+    cmd.add_argument("--client", choices=automatic.CLIENTS, action="append", help="repeat for both")
+    cmd.add_argument(
+        "--model",
+        help="retain short decision statements for nightly local Ollama review across this database (opt-in)",
+    )
+    timing = cmd.add_mutually_exclusive_group()
+    timing.add_argument("--at", help="daily local time, default 02:00")
+    timing.add_argument("--no-schedule", action="store_true", help="skip installing a timer")
+    command("disable", "Stop automatic memory in this project and keep data", False)
+    cmd = command("hook", "Handle a client event from stdin", False)
+    cmd.add_argument("--client", choices=automatic.CLIENTS, required=True)
     command("demo", "Try a disposable two-client MCP handoff with synthetic data", False)
     command("doctor", "Check the Blood engine and database presence without opening it", False)
     cmd = command("config", "Print a scoped MCP configuration without changing client settings")
@@ -102,7 +117,19 @@ def dispatch(a):
     executable = Path(os.path.abspath(sys.argv[0]))
     if a.command == "demo":
         return onboarding.demo(executable)
-    db = a.db.expanduser().absolute()
+    if a.command == "hook":
+        return automatic.hook(a.client)
+    if a.command in ("init", "disable"):
+        return automatic.setup(a, executable, (a.db or default_db()).expanduser().absolute())
+    if (hasattr(a, "scope") and a.scope is None) or a.command == "status":
+        entry = automatic.current()
+        if entry and a.db is None:
+            a.db = Path(entry["db"])
+        if hasattr(a, "scope"):
+            if not entry or (a.db and a.db.expanduser().absolute() != Path(entry["db"])):
+                raise ValueError("Specify --scope or run redtack init in this project.")
+            a.scope = entry["scope"]
+    db = (a.db or default_db()).expanduser().absolute()
     if a.command == "doctor":
         return onboarding.doctor(db)
     if a.command == "config":
@@ -159,6 +186,7 @@ def dispatch(a):
             return store.verify()
         if a.command == "status":
             return {
+                "automatic": automatic.diagnostics(store),
                 "counts": {
                     table: store.one(f"SELECT count(*) FROM {table}")[0]
                     for table in ("revisions", "live", "evidence", "tombstones")
@@ -192,7 +220,9 @@ def main():
     try:
         value = dispatch(args)
         if value is not None:
-            print(json.dumps(value, indent=2, ensure_ascii=False))
+            print(
+                json.dumps(value, indent=None if args.command == "hook" else 2, ensure_ascii=False)
+            )
     except (OSError, RuntimeError, ValueError, sqlite3.Error, subprocess.SubprocessError) as exc:
         print("redtack:", exc, file=sys.stderr)
         return 1

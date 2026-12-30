@@ -1,5 +1,7 @@
 # Schedule a daily review
 
+**Manual setup** — [Automatic mode](automatic.md) already installs a daily job unless you pass `--no-schedule`. Use the steps below only for a separate manual installation.
+
 ![How the daily review checks staged facts and queues changes for approval](../media/daily-review.svg)
 
 First [import a reviewed file](import.md) with `--apply`. Once you enable the timer, it processes queued imports at the chosen local time. Run `redtack pending --scope shop/main` to inspect proposals. An MCP agent with proposal access can also send a suggestion directly to the queue between scheduled runs.

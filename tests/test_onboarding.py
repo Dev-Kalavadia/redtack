@@ -128,5 +128,5 @@ class OnboardingTests(unittest.TestCase):
         self.assertEqual(configured_db(), str(current))
 
     def test_version_and_quick_start(self):
-        self.assertEqual(self.run_cli("--version").stdout.strip(), "0.3.0")
+        self.assertEqual(self.run_cli("--version").stdout.strip(), "0.4.0")
         self.assertIn("redtack demo", self.run_cli("--help").stdout)
