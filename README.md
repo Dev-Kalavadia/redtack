@@ -6,28 +6,28 @@
 
 [![RedTack demo. An agent suggests pnpm, a human approves it and another client reads the corrected value. The legacy project still uses npm.](media/redtack.gif)](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4)
 
-[Watch the launch film with sound · 26s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4) · [Portrait film](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-x.mp4) · [npm walkthrough · 12s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-npm.mp4) · [Test results](https://github.com/Dev-Kalavadia/redtack/actions/workflows/test.yml)
+[Watch the launch film with sound · 26s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4) · [Portrait film](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-x.mp4) · [npm walkthrough · 12s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-npx.mp4) · [Test results](https://github.com/Dev-Kalavadia/redtack/actions/workflows/test.yml)
 
 The [Blood verifier](main.blood), [Python host and MCP server](memory/), [installer](install.sh) and [tests](tests/) are all here. Everything runs locally with SQLite. No account, API key, paid tier or model required.
 
 ## Try it in one command
 
 ```sh
-npx -y Dev-Kalavadia/redtack demo
+npx @dev23/redtack demo
 ```
 
-The demo uses two local MCP clients and a disposable database. It leaves your assistant settings alone. To keep the `redtack` command available, install it globally from GitHub.
+The demo uses two local MCP clients and a disposable database. It leaves your assistant settings alone. To keep the `redtack` command available, install it globally from [npm](https://www.npmjs.com/package/@dev23/redtack).
 
 ```sh
-npm i -g Dev-Kalavadia/redtack
+npm i -g @dev23/redtack
 ```
 
-Use Node.js 18+ with npm, Git, Python 3.9+ with SQLite, and curl on Apple Silicon macOS 15+ or recent glibc Linux (x86-64 or ARM64). The first run downloads and checks the native runtime. [Install without Node, work offline or build from source](docs/install.md).
+Use Node.js 18+ with npm, Python 3.9+ with SQLite, and curl on Apple Silicon macOS 15+ or recent glibc Linux (x86-64 or ARM64). The first run downloads and checks the native runtime. [Install without Node, work offline or build from source](docs/install.md).
 
 <details>
 <summary>Watch the 12-second npm walkthrough</summary>
 
-![Install RedTack from GitHub with npm or run the temporary demo with npx](media/demo.gif)
+![Install RedTack with npm or run the temporary demo with npx](media/demo.gif)
 
 </details>
 

@@ -1,9 +1,12 @@
 {
-  "name": "redtack",
+  "name": "@dev23/redtack",
   "version": "0.3.0",
   "description": "Shared local memory for AI agents over MCP, powered by Blood and SQLite.",
   "license": "MIT",
-  "repository": "github:Dev-Kalavadia/redtack",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dev-Kalavadia/redtack.git"
+  },
   "homepage": "https://github.com/Dev-Kalavadia/redtack",
   "bin": {
     "redtack": "bin/redtack.cjs"
@@ -15,5 +18,20 @@
   "engines": {
     "node": ">=18"
   },
-  "os": ["darwin", "linux"]
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "bugs": {
+    "url": "https://github.com/Dev-Kalavadia/redtack/issues"
+  },
+  "keywords": [
+    "mcp",
+    "agent-memory",
+    "codex",
+    "claude-code",
+    "local-first",
+    "sqlite",
+    "blood"
+  ]
 }

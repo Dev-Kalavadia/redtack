@@ -15,7 +15,7 @@ The first command checks the native engine using synthetic inputs and reports wh
 
 ## Codex and Claude Code
 
-Install once with `npm i -g Dev-Kalavadia/redtack` or use the [standalone installer](install.md). Run `redtack doctor` in your terminal before registering a client. Both clients need the same database and scope. Pick a name such as `shop/main` for the scope. It does not follow the current folder or Git branch.
+Install once with `npm i -g @dev23/redtack` or use the [standalone installer](install.md). Run `redtack doctor` in your terminal before registering a client. Both clients need the same database and scope. Pick a name such as `shop/main` for the scope. It does not follow the current folder or Git branch.
 
 ### Codex CLI and IDE
 

@@ -8,20 +8,20 @@ Use a trusted account on Apple Silicon macOS 15+ or recent glibc Linux (x86_64 o
 
 ## Use npm or npx
 
-With Node.js 18+, npm and Git, try the disposable demo directly from GitHub.
+With Node.js 18+ and npm, try the disposable demo.
 
 ```sh
-npx -y Dev-Kalavadia/redtack demo
+npx @dev23/redtack demo
 ```
 
 For everyday use and [Codex or Claude Code](clients.md), install the command globally.
 
 ```sh
-npm i -g Dev-Kalavadia/redtack
+npm i -g @dev23/redtack
 redtack doctor
 ```
 
-Use the full GitHub owner and repository name. The npm launcher has no package dependencies or postinstall script. The first invocation calls the [release installer](../install.sh), which checks the archive's SHA-256 and executable. It caches the runtime under `~/.local/share/redtack/npm` for later use, including when you run with npx. The demo database is temporary. Your own database lives separately.
+The npm launcher has no package dependencies or postinstall script. The first invocation calls the [release installer](../install.sh), which checks the archive's SHA-256 and executable. It caches the runtime under `~/.local/share/redtack/npm` for later use, including when you run with npx. The demo database is temporary. Your own database lives separately.
 
 If `redtack` is missing after installation, check that `$(npm prefix -g)/bin` is on your PATH. If you have both the standalone and npm versions, check the active one with `command -v redtack`.
 
