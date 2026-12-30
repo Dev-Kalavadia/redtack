@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 814" width="920" height="814" role="img" aria-labelledby="title description">
+  <title id="title">How RedTack reviews imported memory each day</title>
+  <desc id="description">At the scheduled local time, RedTack compares facts in imported notes and selected user messages with approved decisions. Matching facts stay unchanged. A new or conflicting value waits for review. Approving the switch from npm to pnpm changes shop/main only. Declining keeps npm. Codex and Claude Code can recall the verified decision over MCP.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1">
+      <stop stop-color="#201015"/><stop offset=".52" stop-color="#100f14"/><stop offset="1" stop-color="#0c0c10"/>
+    </linearGradient>
+    <linearGradient id="review" x2="1" y2=".5">
+      <stop stop-color="#3b151e"/><stop offset="1" stop-color="#20141a"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".085"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6.4" refY="4" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="#ff5869" stroke-width="1.3" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#faf7f2}
+      .head{font-weight:700;font-size:29px;letter-spacing:-.7px}
+      .copy{font-size:22px;fill:#cdc9d0}
+      .label{font-size:18px;font-weight:700;letter-spacing:1.5px;fill:#ff687a}
+      .mono{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font-size:22px}
+      .edge{stroke:#ff5869;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+      .panel{fill:#1c1b21;stroke:#45424a;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="920" height="814" rx="24" fill="url(#canvas)"/>
+  <rect width="920" height="814" rx="24" fill="url(#dots)"/>
+  <g transform="translate(76 66)" fill="none" stroke="#ff5869" stroke-width="4.5" stroke-linecap="round">
+    <circle r="31"/><path d="M0 -21 V0 L16 -10"/>
+  </g>
+  <text x="128" y="58" class="label">DAILY REVIEW</text>
+  <text x="126" y="96" class="head">02:00 local time</text>
+  <text x="875" y="59" text-anchor="end" class="head">You set the schedule.</text>
+  <text x="875" y="93" text-anchor="end" class="copy">Off by default</text>
+
+  <rect x="44" y="132" width="832" height="111" rx="17" class="panel"/>
+  <path d="M84 163 H111 L128 180 V215 H84 Z M110 164 V182 H127 M95 193 H117 M95 203 H111" stroke="#ff6575" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <text x="162" y="177" class="head">Read the notes and messages you imported</text>
+  <text x="162" y="214" class="copy">Up to 20 sources and 16,000 characters per run.</text>
+  <path class="edge" d="M460 243 V276"/>
+
+  <rect x="44" y="281" width="832" height="116" rx="17" class="panel"/>
+  <path d="M84 327 H127 L115 315 M127 352 H84 L96 364" stroke="#ff6575" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="162" y="327" class="head">Compare each fact with the approved value</text>
+  <text x="162" y="366" class="copy"><tspan class="mono">shop/main</tspan> uses <tspan class="mono">npm</tspan>. The note says <tspan class="mono" style="fill:#ff8290">installer = pnpm</tspan>.</text>
+  <path d="M460 397 V418 H198 V444 M460 418 H629 V444" class="edge"/>
+  <path d="M198 426 V444" class="edge"/>
+
+  <rect x="44" y="450" width="308" height="175" rx="17" class="panel"/>
+  <text x="72" y="490" class="label" style="fill:#c5becb">SAME VALUE</text>
+  <text x="72" y="539" class="head">Keep it as is.</text>
+  <text x="72" y="582" class="copy">No new proposal.</text>
+  <rect x="382" y="450" width="494" height="175" rx="17" fill="url(#review)" stroke="#e84055" stroke-width="2"/>
+  <text x="410" y="490" class="label">NEW OR DIFFERENT</text>
+  <text x="410" y="535" class="head">You review the source.</text>
+  <text x="410" y="575" class="copy">Approve to switch to <tspan class="mono" style="fill:#96f7c9">pnpm</tspan>.</text>
+  <text x="410" y="605" class="copy">Reject or wait to keep <tspan class="mono">npm</tspan>.</text>
+  <path class="edge" d="M198 625 V660"/>
+  <path class="edge" d="M629 625 V660"/>
+
+  <rect x="44" y="666" width="832" height="111" rx="17" fill="#f8f5ee"/>
+  <g transform="translate(103 719) rotate(36)" fill="#ec1937">
+    <rect x="-20" y="-27" width="40" height="13" rx="5"/><rect x="-11" y="-18" width="22" height="22" rx="3"/>
+    <rect x="-27" y="1" width="54" height="12" rx="5"/><path d="M-3 11 H3 L0 39Z"/>
+  </g>
+  <text x="158" y="712" class="head" style="fill:#131116">Codex and Claude Code ask for memory</text>
+  <text x="159" y="749" class="copy" style="fill:#45434b">Blood checks the approved revision before each recall.</text>
+</svg>

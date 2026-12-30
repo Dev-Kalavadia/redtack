@@ -1,5 +1,9 @@
 # Schedule a daily review
 
+![How the daily review checks staged facts and queues changes for approval](../media/daily-review.svg)
+
+First [import a reviewed file](import.md) with `--apply`. Once you enable the timer, it processes queued imports at the chosen local time. Run `redtack pending --scope shop/main` to inspect proposals. An MCP agent with proposal access can also send a suggestion directly to the queue between scheduled runs.
+
 The `schedule` command writes files for inspection. Only the installation steps below enable a job. Use one scheduler and one database per user. The generated labels and filenames are fixed, so a second installation would replace the first.
 
 Run these commands after [installing RedTack](install.md) and adding its bin directory to your PATH. In a source checkout, use `./redtack` instead of `redtack`. The job uses the absolute executable and database paths. Set `db` to **the same file** you use interactively. Prefer a private directory outside the checkout. Keep the executable, its code and configuration writable only by trusted users. On macOS, a background agent may be unable to read protected Desktop, Documents or Downloads directories. Use an ordinary application directory in your home folder.

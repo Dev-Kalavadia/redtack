@@ -6,37 +6,60 @@
 
 [![RedTack demo. An agent suggests pnpm, a human approves it and another client reads the corrected value. The legacy project still uses npm.](media/redtack.gif)](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4)
 
-[Watch the launch film with sound · 26s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4) · [Portrait film](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-x.mp4) · [Install and run the demo · 12s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-demo.mp4) · [Test results](https://github.com/Dev-Kalavadia/redtack/actions/workflows/test.yml)
+[Watch the launch film with sound · 26s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack.mp4) · [Portrait film](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-x.mp4) · [npm walkthrough · 12s](https://github.com/Dev-Kalavadia/redtack/releases/download/v0.3.0/redtack-npm.mp4) · [Test results](https://github.com/Dev-Kalavadia/redtack/actions/workflows/test.yml)
 
 The [Blood verifier](main.blood), [Python host and MCP server](memory/), [installer](install.sh) and [tests](tests/) are all here. Everything runs locally with SQLite. No account, API key, paid tier or model required.
 
-## Try it
-
-Apple Silicon macOS 15+ or recent glibc Linux (x86-64 or ARM64) · Python 3.9+ with SQLite · curl
+## Try it in one command
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.3.0/install.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
-redtack demo
+npx -y Dev-Kalavadia/redtack demo
 ```
 
-The installer checks the release checksum and tests the native engine. The demo uses two local MCP clients and a disposable database. Your shell profile and assistant settings stay untouched. [Inspect the script](install.sh) or [install offline and build from source](docs/install.md).
-
-![Terminal walkthrough of the install commands and the disposable MCP demo](media/demo.gif)
-
-## Connect your agents
-
-Save one decision and generate settings for Claude Desktop and Codex. Each client sees only the scope you choose.
+The demo uses two local MCP clients and a disposable database. It leaves your assistant settings alone. To keep the `redtack` command available, install it globally from GitHub.
 
 ```sh
-redtack remember installer npm --scope shop/main
-redtack config --client claude --scope shop/main --allow-proposals
-redtack config --client codex --scope shop/main
+npm i -g Dev-Kalavadia/redtack
 ```
 
-[Add each snippet to its client](docs/clients.md) and restart the clients. Ask Claude to propose changing `installer` to `pnpm`. Read the proposal with `redtack pending --scope shop/main`. If the ID is 1 and it looks right, run `redtack approve 1 --scope shop/main`. Ask Codex to recall `installer` using RedTack.
+Use Node.js 18+ with npm, Git, Python 3.9+ with SQLite, and curl on Apple Silicon macOS 15+ or recent glibc Linux (x86-64 or ARM64). The first run downloads and checks the native runtime. [Install without Node, work offline or build from source](docs/install.md).
 
-MCP access is read-only by default. Even with proposals enabled, approval happens in the CLI. A connected agent needs to request fresh context. RedTack cannot force an agent to follow it.
+<details>
+<summary>Watch the 12-second npm walkthrough</summary>
+
+![Install RedTack from GitHub with npm or run the temporary demo with npx](media/demo.gif)
+
+</details>
+
+## Connect Codex and Claude Code
+
+After the global install, run the commands for the clients you use. Replace `shop/main` with the same project name in both. The scope is a label you choose, independent of Git branches.
+
+**Codex** · Read-only, available across your Codex projects.
+
+```sh
+codex mcp add redtack -- redtack serve --scope shop/main
+codex mcp get redtack
+```
+
+**Claude Code** · Run inside your project. This private, project-local entry lets Claude suggest changes for review. Omit `--allow-proposals` for read-only access.
+
+```sh
+claude mcp add redtack -- redtack serve --scope shop/main --allow-proposals
+claude mcp get redtack
+```
+
+Start a new session in each client. Try asking Claude Code to **use RedTack to propose `installer = pnpm`**. Check the source with `redtack pending --scope shop/main`. If the proposal is correct and its ID is 1, run `redtack approve 1 --scope shop/main`. Ask Codex to **use RedTack to recall `installer`**.
+
+[Project-only Codex settings, Claude Desktop, verification and removal](docs/clients.md)
+
+## How scheduled memory review works
+
+![At the scheduled time, RedTack checks imported facts against approved project memory. Matching values stay unchanged. New or conflicting values wait for human approval. Each client can request the verified result.](media/daily-review.svg)
+
+[Enable the daily job on macOS or Linux](docs/scheduling.md) to process notes and selected messages you import. RedTack reads explicit `key = value` lines by default. [Optional local Ollama extraction](docs/import.md#optional-local-model) can suggest facts from prose.
+
+Agent proposals go straight to the same review queue. RedTack never crawls your chats or approves its own suggestions. Agents must call `recall` to see changes.
 
 ## How fast is recall?
 

@@ -2,9 +2,32 @@
 
 The v0.3.0 release includes a native Blood engine and a Python command line interface. RedTack only uses the Python standard library. The prebuilt archive does not require a compiler or pip.
 
-## Quick start
+## Requirements
 
 Use a trusted account on Apple Silicon macOS 15+ or recent glibc Linux (x86_64 or arm64). You need Python 3.9+ with SQLite in a standard location and `/usr/bin/curl`. Prefer a maintained Python release.
+
+## Use npm or npx
+
+With Node.js 18+, npm and Git, try the disposable demo directly from GitHub.
+
+```sh
+npx -y Dev-Kalavadia/redtack demo
+```
+
+For everyday use and [Codex or Claude Code](clients.md), install the command globally.
+
+```sh
+npm i -g Dev-Kalavadia/redtack
+redtack doctor
+```
+
+Use the full GitHub owner and repository name. The npm launcher has no package dependencies or postinstall script. The first invocation calls the [release installer](../install.sh), which checks the archive's SHA-256 and executable. It caches the runtime under `~/.local/share/redtack/npm` for later use, including when you run with npx. The demo database is temporary. Your own database lives separately.
+
+If `redtack` is missing after installation, check that `$(npm prefix -g)/bin` is on your PATH. If you have both the standalone and npm versions, check the active one with `command -v redtack`.
+
+Use `npm uninstall -g redtack` to remove the global npm command. Disconnect clients and stop any scheduled job before removing a cached runtime. Generated configurations may reference it directly. Keep the parent data directory.
+
+## Install without Node
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Dev-Kalavadia/redtack/v0.3.0/install.sh | sh
@@ -59,6 +82,6 @@ The installer looks for Python in `/opt/homebrew/bin`, `/usr/local/bin` and `/us
 
 Keep the same database path across your clients. An explicit `--db` takes priority. If you already have a scheduled consolidation job, stop it before enabling a replacement. Installing RedTack leaves your settings and databases untouched.
 
-The default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.3.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
+For the standalone installer the default launcher is `~/.local/bin/redtack`. It points to the validated runtime under `~/.local/share/redtack/releases/v0.3.0`. [Configure your clients](clients.md) using the stable launcher. When upgrading, run the new tagged installer and restart any clients. An unrelated executable or a modified same-version directory stops the install. Inspect the conflicting path and choose another prefix if needed.
 
 To uninstall, disconnect your MCP clients and [stop any scheduled job](scheduling.md) first. Check where the launcher points with `ls -l "$HOME/.local/bin/redtack"`. If it points to the expected release, remove that symlink and the corresponding version directory only. Keep the rest of `~/.local/share/redtack` intact. It may contain your database.
